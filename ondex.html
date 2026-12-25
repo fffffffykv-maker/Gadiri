@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سامانه استعلام و احراز هویت</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Vazirmatn', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #f8fafc;
+            padding: 20px;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.9);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 440px;
+            padding: 34px 26px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+            text-align: center;
+        }
+
+        .logo-circle {
+            width: 62px;
+            height: 62px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 18px;
+            font-size: 28px;
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.35);
+        }
+
+        h2 {
+            font-size: 21px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        p.subtitle {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 22px;
+            line-height: 1.7;
+        }
+
+        .step {
+            display: none;
+            animation: fadeIn 0.35s ease;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .input-group {
+            text-align: right;
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px 16px;
+            border-radius: 14px;
+            border: 1.5px solid #334155;
+            background: #0f172a;
+            color: #f8fafc;
+            font-size: 15px;
+            text-align: center;
+            letter-spacing: 1.5px;
+            outline: none;
+            direction: ltr;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .error-msg {
+            color: #f87171;
+            font-size: 13px;
+            margin-bottom: 14px;
+            display: none;
+            line-height: 1.6;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.35);
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+        }
+
+        button.secondary {
+            background: transparent;
+            border: 1px solid #475569;
+            box-shadow: none;
+            margin-top: 10px;
+            color: #cbd5e1;
+        }
+
+        .notice-box {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 18px;
+            text-align: right;
+            line-height: 1.9;
+            font-size: 14px;
+            color: #e2e8f0;
+            margin-bottom: 18px;
+        }
+
+        .record-link {
+            display: inline-block;
+            margin-top: 12px;
+            color: #60a5fa;
+            font-weight: 700;
+            text-decoration: underline;
+            cursor: pointer;
+            background: rgba(59, 130, 246, 0.12);
+            padding: 10px 14px;
+            border-radius: 12px;
+            width: 100%;
+            text-align: center;
+            border: 1px solid rgba(96, 165, 250, 0.35);
+        }
+
+        .record-link:hover {
+            background: rgba(59, 130, 246, 0.22);
+        }
+
+        /* پنجره بازشو (Modal) */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.75);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 50;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #1e293b;
+            border: 1px solid rgba(248, 113, 113, 0.45);
+            border-radius: 22px;
+            max-width: 410px;
+            width: 100%;
+            padding: 26px 22px;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+            animation: fadeIn 0.25s ease;
+        }
+
+        .modal-badge {
+            display: inline-block;
+            background: rgba(239, 68, 68, 0.18);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            padding: 5px 12px;
+            border-radius: 99px;
+            font-size: 12px;
+            margin-bottom: 14px;
+        }
+
+        .modal-text {
+            font-size: 15px;
+            line-height: 1.9;
+            color: #f8fafc;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <!-- مرحله ۱: کد ملی و شماره -->
+        <div id="step1" class="step active">
+            <div class="logo-circle">🪪</div>
+            <h2>ورود به سامانه</h2>
+            <p class="subtitle">ابتدا کد ملی و شماره موبایل خود را وارد کنید.</p>
+
+            <div class="input-group">
+                <label for="nationalId">کد ملی را وارد کنید</label>
+                <input type="tel" id="nationalId" placeholder="مثال: 0012345678" maxlength="10">
+            </div>
+
+            <div class="input-group">
+                <label for="phoneInput">شماره موبایل</label>
+                <input type="tel" id="phoneInput" value="09197079964" maxlength="11">
+            </div>
+
+            <div id="errorMsg" class="error-msg"></div>
+
+            <button onclick="verifyEntry()">ورود</button>
+        </div>
+
+        <!-- مرحله ۲: نمایش گزارش امین و لینک پرونده -->
+        <div id="step2" class="step">
+            <div class="logo-circle">📄</div>
+            <h2>گزارش معرفی امین</h2>
+
+            <div class="notice-box">
+                در تاریخ <strong id="relativeDateText" style="color: #93c5fd;">یک سال و دو ماه و سه روز قبل</strong>،
+                <strong>علی عبدلی سرکشتی</strong> شما را به عنوان <strong>امین</strong> خود معرفی کرده است.
+                <div class="record-link" onclick="openRecordModal()">
+                    مشاهده سوابق پرونده علی عبدلی سرکشتی
+                </div>
+            </div>
+
+            <button class="secondary" onclick="goBack()">بازگشت به صفحه ورود</button>
+        </div>
+    </div>
+
+    <!-- پنجره بازشو گزارش زندان -->
+    <div id="recordModal" class="modal-backdrop" onclick="closeOnBackdrop(event)">
+        <div class="modal-card">
+            <div class="modal-badge">گزارش وضعیت قضایی</div>
+            <h3>جزئیات پرونده</h3>
+            <p class="modal-text">
+                علی عبدلی سرکشتی در تاریخ <strong>۱۴/۹</strong> به جرم مالی به زندان رفته است.
+            </p>
+            <button onclick="closeRecordModal()">بستن پنجره</button>
+        </div>
+    </div>
+
+    <script>
+        const REQUIRED_PHONE = '09197079964';
+
+        function normalizeDigits(str) {
+            return str
+                .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+                .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+                .replace(/\s+/g, '')
+                .trim();
+        }
+
+        function formatRelativeDateLabel() {
+            const now = new Date();
+            const past = new Date(now.getFullYear() - 1, now.getMonth() - 2, now.getDate() - 3);
+            const formatted = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            }).format(past);
+            return `یک سال و دو ماه و سه روز قبل (${formatted})`;
+        }
+
+        function verifyEntry() {
+            const nationalId = normalizeDigits(document.getElementById('nationalId').value);
+            const phone = normalizeDigits(document.getElementById('phoneInput').value);
+            const errorMsg = document.getElementById('errorMsg');
+
+            if (!/^\d{10}$/.test(nationalId)) {
+                errorMsg.textContent = 'کد ملی باید دقیقاً ۱۰ رقم باشد.';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            if (phone !== REQUIRED_PHONE) {
+                errorMsg.textContent = `شماره واردشده باید ${REQUIRED_PHONE} باشد.`;
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            errorMsg.style.display = 'none';
+            document.getElementById('relativeDateText').textContent = formatRelativeDateLabel();
+            document.getElementById('step1').classList.remove('active');
+            document.getElementById('step2').classList.add('active');
+        }
+
+        function openRecordModal() {
+            document.getElementById('recordModal').classList.add('open');
+        }
+
+        function closeRecordModal() {
+            document.getElementById('recordModal').classList.remove('open');
+        }
+
+        function closeOnBackdrop(event) {
+            if (event.target.id === 'recordModal') {
+                closeRecordModal();
+            }
+        }
+
+        function goBack() {
+            document.getElementById('step2').classList.remove('active');
+            document.getElementById('step1').classList.add('active');
+        }
+    </script>
+</body>
+</html>
